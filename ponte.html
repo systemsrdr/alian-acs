@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Ponte de envios</title>
+<style>body{font:16px/1.5 system-ui;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#1c2430}input,button{font:inherit;padding:.6rem .9rem;border:1px solid #8a94a3;border-radius:6px}button{cursor:pointer;background:#fff}#ir{background:#1f3a5f;color:#fff}button:disabled{opacity:.45;cursor:default}pre{white-space:pre-wrap;background:#f3f5f8;padding:1rem;border-radius:6px}</style>
+<h1>Ponte de envios</h1><p>Leva o rastreio do Melhor Envio para os pedidos da Shopify. Simule primeiro: a simulação não altera nada.</p>
+<p><label>Senha da ponte<br><input id="s" type="password" autocomplete="off"></label></p>
+<p><button id="sim">Simular</button> <button id="ir" disabled>Dar baixa</button></p><p id="m" role="status"></p><pre id="r" hidden></pre>
+<script>
+const $=i=>document.getElementById(i);let prontos=0;
+async function chama(method){const r=await fetch('/api/ponte',{method,headers:{Authorization:'Bearer '+$('s').value}});const j=await r.json().catch(()=>({erro:'A ponte demorou demais. Tente de novo.'}));if(!r.ok||j.erro)throw new Error(j.erro);return j}
+function mostra(j){$('r').hidden=false;$('r').textContent=JSON.stringify(j,null,2)}
+$('sim').onclick=async()=>{$('sim').disabled=$('ir').disabled=true;$('m').textContent='Lendo os pedidos e os envios...';try{const j=await chama('GET');prontos=j.prontos;$('m').textContent=`${j.prontos} pedidos prontos para baixa, ${j.conferir.length} casos para conferir.`;mostra(j);$('ir').disabled=!prontos}catch(e){$('m').textContent=e.message}$('sim').disabled=false};
+$('ir').onclick=async()=>{if($('ir').dataset.ok!=='1'){$('ir').dataset.ok='1';$('ir').textContent=`Confirmar baixa de ${prontos} pedidos`;return}$('sim').disabled=$('ir').disabled=true;let t=0;try{for(;;){const j=await chama('POST');t+=j.feitos;mostra(j);$('m').textContent=`${t} pedidos com baixa, ${j.restam} restantes.`;if(!j.restam||!j.feitos)break}}catch(e){$('m').textContent=`${t} pedidos com baixa. Parou: ${e.message}`}$('ir').dataset.ok='';$('ir').textContent='Dar baixa';$('sim').disabled=false};
+</script></html>

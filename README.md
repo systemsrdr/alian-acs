@@ -172,3 +172,31 @@ Se aparecer `Cotacao falhou`, o motivo vem escrito do lado.
 
 O endpoint **nunca devolve erro para o Shopify**. Em qualquer falha ele entrega
 a taxa reserva, porque checkout sem opção de frete é venda perdida.
+
+---
+
+## Ponte de envios
+
+Leva o rastreio do Melhor Envio para o pedido na Shopify e marca como enviado.
+Fica separada do frete: não calcula preço, não compra etiqueta e usa um token
+próprio. O SuperFrete ainda não é lido.
+
+Só dá baixa quando há **um** pedido e **um** envio com o mesmo começo de nome e
+o mesmo CEP, postado no dia do pedido ou depois. O resto aparece em "conferir".
+
+| Variável na Vercel | O que é |
+|---|---|
+| `CRON_SECRET` | senha da ponte, com 16 caracteres ou mais |
+| `PONTE_ME_TOKEN` | token **novo** do Melhor Envio, só com leitura de etiquetas (`orders-read`) |
+| `SHOPIFY_LOJA` | `tsrzri-ra.myshopify.com` |
+| `SHOPIFY_CLIENT_ID` e `SHOPIFY_CLIENT_SECRET` | credenciais do app da ponte |
+| `PONTE_ATIVA` | `true` para valer; sem ela, só simula |
+| `PONTE_AVISAR` | `true` para a Shopify avisar o cliente; sem ela, não avisa |
+
+Escopos do app na Shopify: `read_orders`, `read_merchant_managed_fulfillment_orders`
+e `write_merchant_managed_fulfillment_orders`.
+
+Uso: abra `/ponte.html`, digite a senha e clique em **Simular**. A rotina
+automática roda uma vez por dia, por volta das 20h de Brasília.
+
+Testes: `node --test`
