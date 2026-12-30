@@ -1,0 +1,4 @@
+{
+  "functions": { "api/ponte.js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/ponte?rotina=1", "schedule": "0 23 * * *" }]
+}
